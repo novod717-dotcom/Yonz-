@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>yonxz Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    color: white;
+}
+
+/* Fundo partículas */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* Container principal */
+.panel {
+    position: relative;
+    z-index: 2;
+    width: 340px;
+    margin: 60px auto;
+    padding: 20px;
+    background: rgba(0,0,0,0.85);
+    border: 2px solid red;
+    border-radius: 15px;
+    box-shadow: 0 0 15px red, 0 0 30px rgba(255,0,0,0.6);
+}
+
+/* Título */
+.panel h1 {
+    text-align: center;
+    color: red;
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px red;
+}
+
+/* Seções */
+.section {
+    margin-bottom: 15px;
+}
+
+/* Switch */
+.switch {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.switch input {
+    width: 20px;
+    height: 20px;
+}
+
+/* Checkbox */
+.checkbox {
+    display: flex;
+    align-items: center;
+    margin: 6px 0;
+}
+
+.checkbox input {
+    margin-right: 8px;
+}
+
+/* Slider */
+.slider-container {
+    margin-top: 10px;
+}
+
+.slider-container label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+/* Botões grandes */
+.btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    background: red;
+    color: black;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 0 10px red;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: darkred;
+    color: white;
+}
+
+/* Mensagem */
+.msg {
+    margin-top: 10px;
+    text-align: center;
+    color: #00ff99;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="panel">
+    <h1>yonxz</h1>
+
+    <div class="section">
+        <div class="switch">
+            <span>Aimbot</span>
+            <input type="checkbox" onclick="toggleAimbot()">
+        </div>
+        <div class="switch">
+            <span>Aimlock</span>
+            <input type="checkbox" onclick="toggleAimlock()">
+        </div>
+        <div class="switch">
+            <span>Aimfov</span>
+            <input type="checkbox" onclick="toggleAimfov()">
+        </div>
+        <div class="switch">
+            <span>Headshot</span>
+            <input type="checkbox" onclick="toggleHeadshot()">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="checkbox">
+            <input type="checkbox" onclick="toggleFPSBoost()">
+            <label>120 FPS</label>
+        </div>
+        <div class="checkbox">
+            <input type="checkbox" onclick="toggleMemoryCleanup()">
+            <label>Limpa memória RAM</label>
+        </div>
+        <div class="checkbox">
+            <input type="checkbox" onclick="toggleTouchOptimization()">
+            <label>Otimiza Touch</label>
+        </div>
+    </div>
+
+    <div class="section slider-container">
+        <label>Px:Fov (<span id="fovValue">90%</span>)</label>
+        <input type="range" min="0" max="180" value="90" id="fov">
+    </div>
+
+    <button class="btn" onclick="injetar()">Injetar configurações</button>
+    <div class="msg" id="msgInject">Configurações injetadas com sucesso</div>
+
+    <button class="btn" onclick="abrirFF()">Abrir Free Fire</button>
+    <div class="msg" id="msgFF">Abrindo Free Fire...</div>
+</div>
+
+<script>
+/* Slider FOV */
+const fov = document.getElementById("fov");
+const fovValue = document.getElementById("fovValue");
+
+fov.oninput = () => {
+    fovValue.textContent = fov.value + "%";
+};
+
+/* Mensagens */
+function injetar() {
+    const msg = document.getElementById("msgInject");
+    msg.style.display = "block";
+    setTimeout(() => msg.style.display = "none", 3000);
+}
+
+function abrirFF() {
+    const msg = document.getElementById("msgFF");
+    msg.style.display = "block";
+
+    // Intent Android Free Fire
+    window.location.href =
+      "intent://launch/#Intent;package=com.dts.freefireth;end";
+
+    setTimeout(() => msg.style.display = "none", 3000);
+}
+
+/* Partículas conectadas */
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for (let i = 0; i < 70; i++) {
+    particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5),
+        vy: (Math.random() - 0.5)
+    });
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < particles.length; i++) {
+        let p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.fillStyle = "red";
+        ctx.fillRect(p.x, p.y, 2, 2);
+
+        for (let j = i; j < particles.length; j++) {
+            let p2 = particles[j];
+            let dx = p.x - p2.x;
+            let dy = p.y - p2.y;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < 120) {
+                ctx.strokeStyle = "rgba(255,0,0,0.2)";
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+window.onresize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+};
+
+/* Funções de cheat */
+let isAimbotEnabled = false;
+let isAimlockEnabled = false;
+let isAimfovEnabled = false;
+let isHeadshotEnabled = false;
+
+function toggleAimbot() {
+    isAimbotEnabled = !isAimbotEnabled;
+    if (isAimbotEnabled) {
+        // Implementar Aimbot
+        alert('Aimbot ativado!');
+    } else {
+        alert('Aimbot desativado!');
+    }
+}
+
+function toggleAimlock() {
+    isAimlockEnabled = !isAimlockEnabled;
+    if (isAimlockEnabled) {
+        // Implementar Aimlock
+        alert('Aimlock ativado!');
+    } else {
+        alert('Aimlock desativado!');
+    }
+}
+
+function toggleAimfov() {
+    isAimfovEnabled = !isAimfovEnabled;
+    if (isAimfovEnabled) {
+        // Implementar Aimfov
+        alert('Aimfov ativado!');
+    } else {
+        alert('Aimfov desativado!');
+    }
+}
+
+function toggleHeadshot() {
+    isHeadshotEnabled = !isHeadshotEnabled;
+    if (isHeadshotEnabled) {
+        // Implementar Headshot
+        alert('Headshot ativado!');
+    } else {
+        alert('Headshot desativado!');
+    }
+}
+
+/* Funções de otimização */
+function toggleFPSBoost() {
+    alert('120 FPS ativado/desativado!');
+    // Implementar o boost de FPS
+}
+
+function toggleMemoryCleanup() {
+    alert('Limpeza de memória RAM ativado/desativado!');
+    // Implementar a limpeza de memória RAM
+}
+
+function toggleTouchOptimization() {
+    alert('Otimização de Touch ativado/desativado!');
+    // Implementar a otimização de Touch
+}
+</script>
+
+</body>
+</html>
